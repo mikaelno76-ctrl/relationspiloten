@@ -4,7 +4,7 @@ on:
     branches: [android-admin]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +18,19 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle -p android-admin :app:assembleDebug
+      - name: Rename APK
+        run: cp android-admin/app/build/outputs/apk/debug/app-debug.apk Relationspiloten-Admin.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Relationspiloten-Admin
-          path: android-admin/app/build/outputs/apk/debug/app-debug.apk
+          path: Relationspiloten-Admin.apk
+      # Direktlänk för mobilen: ersätter förra bygget under releasen "admin-senaste"
+      - name: Publish download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete admin-senaste --yes --cleanup-tag || true
+          gh release create admin-senaste Relationspiloten-Admin.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Relationspiloten Admin – senaste bygget" \
+            --notes "Byggd automatiskt från grenen android-admin (${GITHUB_SHA::7}). Ladda ner Relationspiloten-Admin.apk på telefonen och installera."
