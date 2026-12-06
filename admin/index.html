@@ -45,8 +45,9 @@
   .pill.no { background:rgba(255,255,255,.06); color:var(--muted); }
   .msgbox { background:var(--card2); border-left:3px solid var(--warn); border-radius:8px; padding:10px 12px; margin:8px 0 12px; white-space:pre-wrap; word-break:break-word; color:var(--text); }
   .profile { background:var(--card2); border:1px dashed var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-wrap; word-break:break-word; font-size:.9rem; max-height:260px; overflow:auto; }
-  nav.tabs { position:fixed; left:0; right:0; bottom:0; background:rgba(14,26,36,.96); border-top:1px solid var(--line); display:flex; padding-bottom:env(safe-area-inset-bottom); z-index:20; }
-  nav.tabs button { flex:1; background:none; border:0; color:var(--muted); padding:10px 4px 8px; min-height:60px; font-weight:700; font-size:.78rem; cursor:pointer; }
+  nav.tabs { position:fixed; left:0; right:0; bottom:0; background:rgba(14,26,36,.96); border-top:1px solid var(--line); display:flex; padding-bottom:env(safe-area-inset-bottom); z-index:20; overflow-x:auto; scrollbar-width:none; }
+  nav.tabs::-webkit-scrollbar { display:none; }
+  nav.tabs button { flex:1 0 auto; min-width:48px; background:none; border:0; color:var(--muted); padding:10px 2px 8px; min-height:60px; font-weight:700; font-size:.68rem; letter-spacing:-.01em; white-space:nowrap; cursor:pointer; }
   nav.tabs button .ico { display:block; font-size:1.3rem; line-height:1.2; }
   nav.tabs button.on { color:var(--accent); }
   nav.tabs .badge { display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:99px; background:var(--warn); color:#222; font-size:.72rem; }
@@ -78,6 +79,17 @@
   .reax .t { font-size:.68rem; color:var(--muted); }
   .reax > div.top { border-color:var(--warn); background:rgba(251,191,36,.08); }
   .crown { font-size:.8rem; color:var(--warn); font-weight:700; }
+  .steg { margin:8px 0; font-size:.88rem; }
+  .steg .top { display:flex; justify-content:space-between; gap:10px; }
+  .steg .namn { color:var(--text); min-width:0; }
+  .steg .tal { color:var(--text); font-weight:800; white-space:nowrap; }
+  .steg .tal small { color:var(--muted); font-weight:600; margin-left:4px; }
+  .steg .track { height:10px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; margin:4px 0 2px; }
+  .steg .fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),#7dd3fc); }
+  .steg .info { font-size:.75rem; color:var(--muted); }
+  .steg.tapp .fill { background:linear-gradient(90deg,var(--warn),var(--danger)); }
+  .steg.noll { opacity:.45; }
+  .tappbox { border:1px solid rgba(251,191,36,.6); background:rgba(251,191,36,.08); border-radius:12px; padding:10px 12px; margin:10px 0 4px; font-size:.9rem; color:var(--text); }
   .field { margin-top:10px; }
   .field label { display:block; font-weight:700; color:var(--text); margin-bottom:6px; font-size:.92rem; }
 </style>
@@ -173,6 +185,13 @@
       </div>
     </section>
 
+    <section id="tab-tratt" class="hidden">
+      <div class="row spread"><h2 style="margin:0;">📉 Var slutar folk?</h2><span class="muted" id="trattFran"></span></div>
+      <div class="filters" id="trattFilters" style="margin-top:10px;"></div>
+      <p class="muted">Hur många besök som når varje steg. Den gula raden är där flest hoppar av – där är krutet bäst använt. Anonymt: slumpat besöksnummer per sidladdning, bara datum, raderas efter 90 dagar.</p>
+      <div id="trattList"></div>
+    </section>
+
     <section id="tab-members" class="hidden">
       <h2>Medlemmar</h2>
       <input id="search" type="search" placeholder="Sök alias…" style="margin-bottom:12px;">
@@ -183,11 +202,12 @@
 
 <nav class="tabs hidden" id="tabs">
   <button data-tab="overview" class="on"><span class="ico">📊</span>Översikt</button>
-  <button data-tab="flags"><span class="ico">🚩</span>Anmälningar<span id="flagBadge" class="badge hidden">0</span></button>
+  <button data-tab="flags"><span class="ico">🚩</span>Anmält<span id="flagBadge" class="badge hidden">0</span></button>
   <button data-tab="members"><span class="ico">👥</span>Medlemmar</button>
   <button data-tab="ratings"><span class="ico">⭐</span>Rollspel</button>
   <button data-tab="games"><span class="ico">🎮</span>Spel</button>
   <button data-tab="bx"><span class="ico">🚕</span>Baksäte</button>
+  <button data-tab="tratt"><span class="ico">📉</span>Tratt</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -450,6 +470,81 @@
     if (!$("bxMin").value) $("bxMin").value = bx.min_pool;
   }
 
+  // ---------- Tratt: hur långt besöken kommer ----------
+  var tratt = null, trattError = "", trattDagar = 30;
+  var SPELNAMN = {
+    "baksates": "🚕 Baksätes-Express", "mikaels-taxi": "🏎️ Mikaels Taxi",
+    "arkad": "⚔️ Arkaden", "relationspiloten": "💞 Relationspiloten"
+  };
+  var SPELORDNING = ["baksates", "mikaels-taxi", "arkad", "relationspiloten"];
+
+  function loadTratt() {
+    return adminRpc("admin_tratt", { p_secret: key, p_dagar: trattDagar })
+      .then(function (d) { tratt = d; trattError = ""; })
+      .catch(function (e) { trattError = e.message; })
+      .then(renderTratt);
+  }
+
+  function fmtSek(s) {
+    if (s == null) return "";
+    s = Math.round(Number(s));
+    if (s < 60) return s + " s";
+    if (s < 3600) return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " min";
+    return Math.floor(s / 3600) + " h " + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + " min";
+  }
+
+  function renderTratt() {
+    var list = $("trattList"), filt = $("trattFilters");
+    list.textContent = ""; filt.textContent = ""; $("trattFran").textContent = "";
+    [[7, "7 dagar"], [30, "30 dagar"], [90, "90 dagar"]].forEach(function (f) {
+      filt.appendChild(h("button", { class: "btn small" + (trattDagar === f[0] ? " on" : ""), text: f[1], onclick: function () { trattDagar = f[0]; tratt = null; renderTratt(); loadTratt(); } }));
+    });
+    if (trattError) { list.appendChild(h("div", { class: "empty err", text: trattError })); return; }
+    if (!tratt) { list.appendChild(h("div", { class: "empty", text: "Hämtar…" })); return; }
+    $("trattFran").textContent = "Sedan " + tratt.fran;
+
+    var perSpel = {};
+    (tratt.spel || []).forEach(function (g) { perSpel[g.spel] = g; });
+    SPELORDNING.concat(Object.keys(perSpel).filter(function (k) { return SPELORDNING.indexOf(k) < 0; })).forEach(function (k) {
+      var g = perSpel[k]; if (!g) return;
+      var steg = g.steg || [];
+      var bas = steg.length ? Math.max.apply(null, steg.map(function (x) { return x.nadde; }).concat([0])) : 0;
+      var head = h("div", { class: "row spread" }, [h("h2", { text: SPELNAMN[k] || k, style: "margin:0;" }), h("span", { class: "muted", text: g.besok + " besök" })]);
+      var kids = [head];
+      if (!g.besok) {
+        kids.push(h("div", { class: "muted", style: "margin-top:8px;", text: "Inga besök under perioden än." }));
+        list.appendChild(h("div", { class: "card" }, kids));
+        return;
+      }
+
+      // Största tappet: flest besök som försvinner mellan två steg i följd
+      var tappIdx = -1, tappN = 0;
+      for (var i = 1; i < steg.length; i++) {
+        var forlust = steg[i - 1].nadde - steg[i].nadde;
+        if (forlust > tappN) { tappN = forlust; tappIdx = i; }
+      }
+      if (tappIdx > 0) {
+        var fore = steg[tappIdx - 1];
+        var pct = fore.nadde ? Math.round(tappN / fore.nadde * 100) : 0;
+        kids.push(h("div", { class: "tappbox", text: "⚠️ Största tappet: " + tappN + " av " + fore.nadde + " (" + pct + " %) slutar efter ”" + fore.namn + "” och når aldrig ”" + steg[tappIdx].namn + "”." }));
+      }
+
+      steg.forEach(function (x, idx) {
+        var pct = bas ? Math.round(x.nadde / bas * 100) : 0;
+        var fill = h("div", { class: "fill" }); fill.style.width = pct + "%";
+        var info = [];
+        if (x.slutade) info.push(x.slutade + " slutade här");
+        if (x.median_sek != null && x.nadde) info.push("hit efter " + fmtSek(x.median_sek) + " (median)");
+        kids.push(h("div", { class: "steg" + (idx === tappIdx ? " tapp" : "") + (x.nadde ? "" : " noll") }, [
+          h("div", { class: "top" }, [h("span", { class: "namn", text: x.namn }), h("span", { class: "tal" }, [String(x.nadde), h("small", { text: pct + " %" })])]),
+          h("div", { class: "track" }, [fill]),
+          info.length ? h("div", { class: "info", text: info.join(" · ") }) : null
+        ]));
+      });
+      list.appendChild(h("div", { class: "card" }, kids));
+    });
+  }
+
   // ---------- Inloggning ----------
   function showLoginErr(msg) { var p = $("loginErr"); p.textContent = msg; p.classList.toggle("hidden", !msg); }
 
@@ -492,14 +587,14 @@
 
   function enterApp() {
     $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("tabs").classList.remove("hidden");
-    renderAll(); loadRatings(); loadGames(); loadBx(); touch();
+    renderAll(); loadRatings(); loadGames(); loadBx(); loadTratt(); touch();
   }
 
   // ---------- Hämta och rendera ----------
   function load(silent) {
     return rpc("admin_oversikt", { p_secret: key }).then(function (d) {
       data = d; lastFetch = Date.now(); renderAll();
-      if (!silent) { loadRatings(); loadGames(); loadBx(); }
+      if (!silent) { loadRatings(); loadGames(); loadBx(); loadTratt(); }
     }).catch(function (e) {
       if (isBadKey(e)) { logout("Nyckeln gäller inte längre. Logga in igen."); return; }
       if (!silent) toast(e.message, true);
@@ -649,7 +744,7 @@
 
   // ---------- Flikar och händelser ----------
   function showTab(name) {
-    ["overview", "flags", "members", "ratings", "games", "bx"].forEach(function (t) { $("tab-" + t).classList.toggle("hidden", t !== name); });
+    ["overview", "flags", "members", "ratings", "games", "bx", "tratt"].forEach(function (t) { $("tab-" + t).classList.toggle("hidden", t !== name); });
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === name); });
     window.scrollTo(0, 0);
   }

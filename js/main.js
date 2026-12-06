@@ -159,6 +159,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         try {
           sessionData = JSON.parse(storedSession);
           currentAlias = storedAlias;
+          if (window.Tratt) Tratt.steg("konto");
           document.getElementById("hub-user-name").innerText = currentAlias;
 
           const profiles = await supabaseRequest('/rest/v1/profiler?user_id=eq.' + sessionData.user.id + '&select=*', 'GET', null, sessionData.access_token);

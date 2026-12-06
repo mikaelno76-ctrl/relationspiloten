@@ -329,6 +329,15 @@
         }
 
         currentTurn = nextRound;
+        // Anonym statistik: vilken runda man når
+        if (window.Tratt && activeScenario) {
+          if (activeScenario.maxTurns === 16 && currentTurn >= 2 && currentTurn <= 16) Tratt.steg("runda_" + String(currentTurn).padStart(2, "0"));
+          if (activeScenario.maxTurns === 35) {
+            if (currentTurn >= 10) Tratt.steg("djup_10");
+            if (currentTurn >= 20) Tratt.steg("djup_20");
+            if (currentTurn >= 30) Tratt.steg("djup_30");
+          }
+        }
         appendMessageToUI("model", parsed.narration);
         document.getElementById("turn-indicator").innerText = "Runda " + currentTurn + " av " + activeScenario.maxTurns;
 
@@ -401,6 +410,7 @@
     }
 
     async function runAnalysis() {
+      if (window.Tratt && activeScenario) Tratt.steg(activeScenario.maxTurns === 35 ? "djup_klar" : "analys");
       const resultEl = document.getElementById("analysis-result");
       const retryBtn = document.getElementById("retry-btn");
       const proceedBtn = document.getElementById("proceed-btn");
@@ -579,6 +589,7 @@
           }
 
           document.getElementById("profile-text").innerText = stripModulesStampForDisplay(stampedProfile);
+          if (window.Tratt) Tratt.steg("profil_sparad");
         } catch (e) {
           alert("Kunde inte spara i databasen: " + e.message);
         }

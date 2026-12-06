@@ -33,6 +33,7 @@
         if (key) localStorage.setItem("gemini_api_key", key);
 
         if (data && data.access_token) {
+          if (window.Tratt) Tratt.steg("konto");
           sessionData = data;
           currentAlias = alias;
           localStorage.setItem('rp_sb_session', JSON.stringify(data));
@@ -74,6 +75,7 @@
         const email = aliasToEmail(alias);
         const data = await supabaseRequest('/auth/v1/token?grant_type=password', 'POST', { email: email, password: pass });
         
+        if (window.Tratt && data && data.access_token) Tratt.steg("konto");
         sessionData = data;
         currentAlias = alias;
         apiKey = key;
@@ -303,6 +305,7 @@
         maxTurns: 16
       };
       customPreferences = prefString;
+      if (window.Tratt) Tratt.steg("rollspel");
       startWorldStateEngine(activeScenario.title, activeScenario.context, 16);
     }
 
@@ -349,6 +352,7 @@
       };
       customPreferences = fullContext;
 
+      if (window.Tratt) Tratt.steg("djup_start");
       startWorldStateEngine(activeScenario.title, fullContext, 35);
     }
 
