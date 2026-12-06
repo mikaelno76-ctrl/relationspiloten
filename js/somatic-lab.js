@@ -1027,6 +1027,7 @@ async function analyzeSomaticAndTactileWithArgon() {
     alert("Du har redan slutfört och sparat Somatisk & Taktil Projektion i din profil.");
     return;
   }
+  if (window.Tratt) Tratt.steg("somatik");
   if (sessionData) incrementModuleAttempts("somatic_test");
 
   const outEl = document.getElementById("somatic-argon-output");

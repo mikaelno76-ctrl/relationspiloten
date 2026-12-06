@@ -1035,6 +1035,7 @@
         alert("Du har redan slutfört och förbrukat ditt 1 försök på 360°-vektorswipen.");
         return;
       }
+      if (window.Tratt) Tratt.steg("swipe");
       incrementModuleAttempts("swipe_test");
       const outEl = document.getElementById("swipe-argon-output");
       const btn = document.getElementById("btn-run-swipe-argon");

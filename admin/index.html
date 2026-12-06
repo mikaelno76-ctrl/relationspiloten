@@ -45,8 +45,9 @@
   .pill.no { background:rgba(255,255,255,.06); color:var(--muted); }
   .msgbox { background:var(--card2); border-left:3px solid var(--warn); border-radius:8px; padding:10px 12px; margin:8px 0 12px; white-space:pre-wrap; word-break:break-word; color:var(--text); }
   .profile { background:var(--card2); border:1px dashed var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-wrap; word-break:break-word; font-size:.9rem; max-height:260px; overflow:auto; }
-  nav.tabs { position:fixed; left:0; right:0; bottom:0; background:rgba(14,26,36,.96); border-top:1px solid var(--line); display:flex; padding-bottom:env(safe-area-inset-bottom); z-index:20; }
-  nav.tabs button { flex:1; background:none; border:0; color:var(--muted); padding:10px 4px 8px; min-height:60px; font-weight:700; font-size:.78rem; cursor:pointer; }
+  nav.tabs { position:fixed; left:0; right:0; bottom:0; background:rgba(14,26,36,.96); border-top:1px solid var(--line); display:flex; padding-bottom:env(safe-area-inset-bottom); z-index:20; overflow-x:auto; scrollbar-width:none; }
+  nav.tabs::-webkit-scrollbar { display:none; }
+  nav.tabs button { flex:1 0 auto; min-width:48px; background:none; border:0; color:var(--muted); padding:10px 2px 8px; min-height:60px; font-weight:700; font-size:.68rem; letter-spacing:-.01em; white-space:nowrap; cursor:pointer; }
   nav.tabs button .ico { display:block; font-size:1.3rem; line-height:1.2; }
   nav.tabs button.on { color:var(--accent); }
   nav.tabs .badge { display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:99px; background:var(--warn); color:#222; font-size:.72rem; }
@@ -70,6 +71,27 @@
   .filters .btn.on { background:var(--accent); color:var(--accent-ink); border-color:transparent; }
   .hidden { display:none !important; }
   .empty { text-align:center; padding:28px 10px; color:var(--muted); }
+  .sect { margin:22px 0 10px; display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .reax { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px; }
+  .reax > div { background:var(--card2); border:1px solid var(--line); border-radius:10px; text-align:center; padding:6px 2px; }
+  .reax .e { font-size:1.35rem; line-height:1.2; }
+  .reax .c { font-weight:800; color:var(--text); }
+  .reax .t { font-size:.68rem; color:var(--muted); }
+  .reax > div.top { border-color:var(--warn); background:rgba(251,191,36,.08); }
+  .crown { font-size:.8rem; color:var(--warn); font-weight:700; }
+  .steg { margin:8px 0; font-size:.88rem; }
+  .steg .top { display:flex; justify-content:space-between; gap:10px; }
+  .steg .namn { color:var(--text); min-width:0; }
+  .steg .tal { color:var(--text); font-weight:800; white-space:nowrap; }
+  .steg .tal small { color:var(--muted); font-weight:600; margin-left:4px; }
+  .steg .track { height:10px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; margin:4px 0 2px; }
+  .steg .fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),#7dd3fc); }
+  .steg .info { font-size:.75rem; color:var(--muted); }
+  .steg.tapp .fill { background:linear-gradient(90deg,var(--warn),var(--danger)); }
+  .steg.noll { opacity:.45; }
+  .tappbox { border:1px solid rgba(251,191,36,.6); background:rgba(251,191,36,.08); border-radius:12px; padding:10px 12px; margin:10px 0 4px; font-size:.9rem; color:var(--text); }
+  .field { margin-top:10px; }
+  .field label { display:block; font-weight:700; color:var(--text); margin-bottom:6px; font-size:.92rem; }
 </style>
 </head>
 <body>
@@ -127,6 +149,49 @@
       <p class="muted" id="ratingNote"></p>
     </section>
 
+    <section id="tab-games" class="hidden">
+      <div class="sect"><h2>🚕 Mikaels Taxi – spelarnas betyg</h2></div>
+      <div class="grid" id="gameStats"></div>
+      <div class="card" style="margin-top:12px;">
+        <h2>Fördelning</h2>
+        <div id="gameBars" class="bars"></div>
+      </div>
+      <h2 style="margin-top:18px;">Kommentarer</h2>
+      <div id="gameList"></div>
+      <div class="sect"><h2>⚔️ Arkaden – reaktioner</h2><span class="muted" id="reaxTotal"></span></div>
+      <div id="reaxList"></div>
+      <p class="muted">Allt är anonymt: stjärnor, reaktioner, valfri kort kommentar och datum. Inga namn, klockslag eller IP-adresser sparas.</p>
+    </section>
+
+    <section id="tab-bx" class="hidden">
+      <h2>🚕 Baksätes-Express</h2>
+      <div class="grid" id="bxStats"></div>
+      <p class="muted" id="bxExtra" style="margin-top:8px;"></p>
+      <div class="card" style="margin-top:12px;">
+        <h2>🔑 Byt förarkod</h2>
+        <p class="muted">Koden du säger högt till passagerarna. Minst 4 tecken. Versaler och mellanslag spelar ingen roll. Den gamla slutar gälla direkt.</p>
+        <input id="bxCode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ny kod, t.ex. blåbärspaj">
+        <button id="bxCodeBtn" class="btn primary" style="width:100%; margin-top:10px;">Spara ny kod</button>
+      </div>
+      <div class="card">
+        <h2>👥 Minsta antal profiler innan matchningar visas</h2>
+        <p class="muted">Standard är 20. Ett lägre tal gör det lättare att gissa vem den andra är. Sänk bara tillfälligt för att testa.</p>
+        <div class="row"><input id="bxMin" type="number" min="2" max="1000" inputmode="numeric" style="flex:1;"><button id="bxMinBtn" class="btn">Spara</button></div>
+      </div>
+      <div class="card">
+        <h2>🗑️ Radera alla passagerarprofiler</h2>
+        <p class="muted">Tar bort alla sparade profiler direkt. Går inte att ångra.</p>
+        <button id="bxPurgeBtn" class="btn danger" style="width:100%;">Radera alla profiler…</button>
+      </div>
+    </section>
+
+    <section id="tab-tratt" class="hidden">
+      <div class="row spread"><h2 style="margin:0;">📉 Var slutar folk?</h2><span class="muted" id="trattFran"></span></div>
+      <div class="filters" id="trattFilters" style="margin-top:10px;"></div>
+      <p class="muted">Hur många besök som når varje steg. Den gula raden är där flest hoppar av – där är krutet bäst använt. Anonymt: slumpat besöksnummer per sidladdning, bara datum, raderas efter 90 dagar.</p>
+      <div id="trattList"></div>
+    </section>
+
     <section id="tab-members" class="hidden">
       <h2>Medlemmar</h2>
       <input id="search" type="search" placeholder="Sök alias…" style="margin-bottom:12px;">
@@ -137,9 +202,12 @@
 
 <nav class="tabs hidden" id="tabs">
   <button data-tab="overview" class="on"><span class="ico">📊</span>Översikt</button>
-  <button data-tab="flags"><span class="ico">🚩</span>Anmälningar<span id="flagBadge" class="badge hidden">0</span></button>
+  <button data-tab="flags"><span class="ico">🚩</span>Anmält<span id="flagBadge" class="badge hidden">0</span></button>
   <button data-tab="members"><span class="ico">👥</span>Medlemmar</button>
-  <button data-tab="ratings"><span class="ico">⭐</span>Taxi-betyg</button>
+  <button data-tab="ratings"><span class="ico">⭐</span>Rollspel</button>
+  <button data-tab="games"><span class="ico">🎮</span>Spel</button>
+  <button data-tab="bx"><span class="ico">🚕</span>Baksäte</button>
+  <button data-tab="tratt"><span class="ico">📉</span>Tratt</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -233,19 +301,23 @@
   var RATINGS_LIMIT = 1000;
 
   function loadRatings() {
-    var ctrl = new AbortController();
-    var to = setTimeout(function () { ctrl.abort(); }, 20000);
-    return fetch(SUPABASE_URL + "/rest/v1/taxi_betyg?select=id,betyg,kommentar,sprak,scenario,created_at&order=created_at.desc&limit=" + RATINGS_LIMIT, {
-      headers: { "apikey": SUPABASE_KEY },
-      signal: ctrl.signal
-    }).then(function (res) {
-      if (!res.ok) throw new Error("Kunde inte hämta betygen (status " + res.status + ").");
-      return res.json();
-    }).then(function (rows) {
-      ratings = Array.isArray(rows) ? rows : []; ratingsError = "";
+    return adminRpc("admin_taxi_betyg", { p_secret: key }).then(function (d) {
+      ratings = Array.isArray(d.rader) ? d.rader : []; ratingsError = "";
     }).catch(function (e) {
-      ratingsError = (e && e.name === "AbortError") ? "Det tog för lång tid att hämta betygen." : (e && e.message) || "Kunde inte hämta betygen.";
-    }).then(function () { clearTimeout(to); renderRatings(); });
+      ratingsError = (e && e.message) || "Kunde inte hämta betygen.";
+    }).then(function () { renderRatings(); });
+  }
+
+  // Svar från de nya adminfunktionerna: { ok:false, error:"pass"|"locked"|... }
+  function adminRpc(name, body) {
+    return rpc(name, body).then(function (d) {
+      if (d && d.ok) return d;
+      var code = d && d.error;
+      if (code === "pass") { logout("Nyckeln gäller inte längre. Logga in igen."); throw new Error("Fel nyckel."); }
+      if (code === "locked") throw new Error("För många felaktiga försök. Vänta en kvart.");
+      var msg = { short: "För kort.", number: "Skriv ett tal mellan 2 och 1000.", confirm: "Bekräftelsen stämde inte." }[code];
+      throw new Error(msg || "Något gick fel.");
+    });
   }
 
   function starString(n) {
@@ -294,10 +366,183 @@
       var meta = [fmtTime(r.created_at), r.scenario, r.sprak].filter(Boolean).join(" · ");
       list.appendChild(h("div", { class: "card" }, [
         h("div", { class: "row spread" }, [starString(Math.round(Number(r.betyg) || 0)), h("span", { class: "muted", text: meta })]),
-        h("div", { class: "msgbox", style: "border-left-color:var(--accent); margin-bottom:0;", text: String(r.kommentar).trim() })
+        h("div", { class: "msgbox", style: "border-left-color:var(--accent);", text: String(r.kommentar).trim() }),
+        h("button", { class: "btn small danger", text: "Ta bort betyget", onclick: function () { removeRating("taxi_betyg", r.id); } })
       ]));
     });
     if (n >= RATINGS_LIMIT) $("ratingNote").textContent = "Visar de " + RATINGS_LIMIT + " senaste betygen.";
+  }
+
+  function removeRating(typ, id) {
+    confirmDialog("Ta bort betyget", "Betyget och kommentaren tas bort för gott. Använd det för olämpliga kommentarer.", "Ta bort", true).then(function (ok) {
+      if (!ok) return;
+      adminRpc("admin_spel_radera", { p_secret: key, p_typ: typ, p_id: id }).then(function () {
+        toast("Borttaget");
+        return typ === "taxi_betyg" ? loadRatings() : loadGames();
+      }).catch(function (e) { toast(e.message, true); });
+    });
+  }
+
+  // ---------- Spel: Mikaels Taxi-betyg och Arkadens reaktioner ----------
+  var games = null, gamesError = "";
+  var REAX = [["skratt", "😂", "Skrattade"], ["legend", "🔥", "Legend"], ["ackligt", "🤢", "Äckligt"], ["laskig", "😱", "Läskig"], ["favorit", "👑", "Favorit"]];
+  var CHAR = {
+    pombero: "👹 El Pombero", conquistador: "💀 Conquistadoren", lobizon: "🐺 El Lobizón", gaucho: "🤠 Gauchon",
+    bloom: "Sargento \"Bloom\"", gomez: "Capitana Gómez", villalba: "Cabo Villalba", rojas: "Teniente Rojas",
+    arandu: "Payé Arandú", takeda: "\"Sensei\" Takeda"
+  };
+
+  function loadGames() {
+    return adminRpc("admin_spel_oversikt", { p_secret: key }).then(function (d) { games = d; gamesError = ""; })
+      .catch(function (e) { gamesError = e.message; })
+      .then(renderGames);
+  }
+
+  function renderGames() {
+    var st = $("gameStats"), bars = $("gameBars"), list = $("gameList"), rx = $("reaxList");
+    st.textContent = ""; bars.textContent = ""; list.textContent = ""; rx.textContent = ""; $("reaxTotal").textContent = "";
+    if (gamesError) { list.appendChild(h("div", { class: "empty err", text: gamesError })); return; }
+    if (!games) { list.appendChild(h("div", { class: "empty", text: "Hämtar…" })); return; }
+
+    var n = Number(games.taxi_antal) || 0;
+    var komm = games.taxi_kommentarer || [];
+    st.appendChild(stat(n, "Antal betyg"));
+    st.appendChild(stat(n ? String(games.taxi_snitt).replace(".", ",") : "–", "Snittbetyg (av 5)"));
+    st.appendChild(stat(komm.length, "Med kommentar"));
+    if (!n) bars.appendChild(h("div", { class: "muted", text: "Inga betyg än. De dyker upp när någon lämnat av sin första kund i spelet." }));
+    else (games.taxi_fordelning || []).forEach(function (f) {
+      var pct = Math.round(f.antal / n * 100);
+      var fill = h("div", { class: "fill" }); fill.style.width = pct + "%";
+      bars.appendChild(h("div", { class: "bar" }, [h("span", { class: "lab", text: f.stjarnor + " ★" }), h("div", { class: "track" }, [fill]), h("span", { class: "cnt", text: String(f.antal) })]));
+    });
+    if (!komm.length) list.appendChild(h("div", { class: "empty", text: "Inga kommentarer än." }));
+    komm.forEach(function (r) {
+      list.appendChild(h("div", { class: "card" }, [
+        h("div", { class: "row spread" }, [starString(r.stjarnor), h("span", { class: "muted", text: r.skapad })]),
+        h("div", { class: "msgbox", style: "border-left-color:var(--accent);", text: r.kommentar }),
+        h("button", { class: "btn small danger", text: "Ta bort", onclick: function () { removeRating("spelbetyg", r.id); } })
+      ]));
+    });
+
+    // Reaktioner per karaktär, mest reaktioner först
+    var per = {};
+    (games.reaktioner || []).forEach(function (r) {
+      per[r.karaktar] = per[r.karaktar] || { total: 0 };
+      per[r.karaktar][r.reaktion] = r.antal;
+      per[r.karaktar].total += r.antal;
+    });
+    var keys = Object.keys(per).sort(function (a, b) { return per[b].total - per[a].total; });
+    $("reaxTotal").textContent = (games.reaktioner_totalt || 0) + " reaktioner";
+    if (!keys.length) { rx.appendChild(h("div", { class: "empty", text: "Inga reaktioner än. De dyker upp efter första fighten." })); return; }
+    var favKey = keys.slice().sort(function (a, b) { return (per[b].favorit || 0) - (per[a].favorit || 0); })[0];
+    keys.forEach(function (k) {
+      var p = per[k], best = REAX.reduce(function (m, r) { return (p[r[0]] || 0) > (p[m[0]] || 0) ? r : m; }, REAX[0]);
+      var head = [h("strong", { text: CHAR[k] || k })];
+      if (k === favKey && (p.favorit || 0) > 0) head.push(h("span", { class: "crown", text: "👑 Publikens favorit" }));
+      head.push(h("span", { class: "muted", text: p.total + " st" }));
+      rx.appendChild(h("div", { class: "card" }, [
+        h("div", { class: "row spread" }, head),
+        h("div", { class: "reax" }, REAX.map(function (r) {
+          return h("div", { class: (r === best && p[r[0]]) ? "top" : "" }, [
+            h("div", { class: "e", text: r[1] }), h("div", { class: "c", text: String(p[r[0]] || 0) }), h("div", { class: "t", text: r[2] })
+          ]);
+        }))
+      ]));
+    });
+  }
+
+  // ---------- Baksätes-Express ----------
+  var bx = null;
+  function bxCall(action, value) {
+    return adminRpc("admin_baksates", { p_secret: key, p_action: action, p_value: value == null ? null : String(value) })
+      .then(function (d) { bx = d; renderBx(); return d; });
+  }
+  function loadBx() { return bxCall("stats").catch(function (e) { $("bxExtra").textContent = e.message; }); }
+  function renderBx() {
+    var st = $("bxStats"); st.textContent = "";
+    if (!bx) return;
+    st.appendChild(stat(bx.profiles, "Profiler totalt"));
+    st.appendChild(stat(bx.released, "Med i matchningen"));
+    st.appendChild(stat(bx.today, "Sparade i dag (släpps i morgon)"));
+    st.appendChild(stat(bx.min_pool, "Krävs innan matchningar visas"));
+    $("bxExtra").textContent = "Profiler raderas automatiskt efter " + bx.retention_days + " dagar. Förarkod satt: " + (bx.has_code ? "ja" : "nej") +
+      ". Felaktiga kodförsök senaste 10 min: " + bx.code_fails_10min + ".";
+    if (!$("bxMin").value) $("bxMin").value = bx.min_pool;
+  }
+
+  // ---------- Tratt: hur långt besöken kommer ----------
+  var tratt = null, trattError = "", trattDagar = 30;
+  var SPELNAMN = {
+    "baksates": "🚕 Baksätes-Express", "mikaels-taxi": "🏎️ Mikaels Taxi",
+    "arkad": "⚔️ Arkaden", "relationspiloten": "💞 Relationspiloten"
+  };
+  var SPELORDNING = ["baksates", "mikaels-taxi", "arkad", "relationspiloten"];
+
+  function loadTratt() {
+    return adminRpc("admin_tratt", { p_secret: key, p_dagar: trattDagar })
+      .then(function (d) { tratt = d; trattError = ""; })
+      .catch(function (e) { trattError = e.message; })
+      .then(renderTratt);
+  }
+
+  function fmtSek(s) {
+    if (s == null) return "";
+    s = Math.round(Number(s));
+    if (s < 60) return s + " s";
+    if (s < 3600) return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " min";
+    return Math.floor(s / 3600) + " h " + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + " min";
+  }
+
+  function renderTratt() {
+    var list = $("trattList"), filt = $("trattFilters");
+    list.textContent = ""; filt.textContent = ""; $("trattFran").textContent = "";
+    [[7, "7 dagar"], [30, "30 dagar"], [90, "90 dagar"]].forEach(function (f) {
+      filt.appendChild(h("button", { class: "btn small" + (trattDagar === f[0] ? " on" : ""), text: f[1], onclick: function () { trattDagar = f[0]; tratt = null; renderTratt(); loadTratt(); } }));
+    });
+    if (trattError) { list.appendChild(h("div", { class: "empty err", text: trattError })); return; }
+    if (!tratt) { list.appendChild(h("div", { class: "empty", text: "Hämtar…" })); return; }
+    $("trattFran").textContent = "Sedan " + tratt.fran;
+
+    var perSpel = {};
+    (tratt.spel || []).forEach(function (g) { perSpel[g.spel] = g; });
+    SPELORDNING.concat(Object.keys(perSpel).filter(function (k) { return SPELORDNING.indexOf(k) < 0; })).forEach(function (k) {
+      var g = perSpel[k]; if (!g) return;
+      var steg = g.steg || [];
+      var bas = steg.length ? Math.max.apply(null, steg.map(function (x) { return x.nadde; }).concat([0])) : 0;
+      var head = h("div", { class: "row spread" }, [h("h2", { text: SPELNAMN[k] || k, style: "margin:0;" }), h("span", { class: "muted", text: g.besok + " besök" })]);
+      var kids = [head];
+      if (!g.besok) {
+        kids.push(h("div", { class: "muted", style: "margin-top:8px;", text: "Inga besök under perioden än." }));
+        list.appendChild(h("div", { class: "card" }, kids));
+        return;
+      }
+
+      // Största tappet: flest besök som försvinner mellan två steg i följd
+      var tappIdx = -1, tappN = 0;
+      for (var i = 1; i < steg.length; i++) {
+        var forlust = steg[i - 1].nadde - steg[i].nadde;
+        if (forlust > tappN) { tappN = forlust; tappIdx = i; }
+      }
+      if (tappIdx > 0) {
+        var fore = steg[tappIdx - 1];
+        var pct = fore.nadde ? Math.round(tappN / fore.nadde * 100) : 0;
+        kids.push(h("div", { class: "tappbox", text: "⚠️ Största tappet: " + tappN + " av " + fore.nadde + " (" + pct + " %) slutar efter ”" + fore.namn + "” och når aldrig ”" + steg[tappIdx].namn + "”." }));
+      }
+
+      steg.forEach(function (x, idx) {
+        var pct = bas ? Math.round(x.nadde / bas * 100) : 0;
+        var fill = h("div", { class: "fill" }); fill.style.width = pct + "%";
+        var info = [];
+        if (x.slutade) info.push(x.slutade + " slutade här");
+        if (x.median_sek != null && x.nadde) info.push("hit efter " + fmtSek(x.median_sek) + " (median)");
+        kids.push(h("div", { class: "steg" + (idx === tappIdx ? " tapp" : "") + (x.nadde ? "" : " noll") }, [
+          h("div", { class: "top" }, [h("span", { class: "namn", text: x.namn }), h("span", { class: "tal" }, [String(x.nadde), h("small", { text: pct + " %" })])]),
+          h("div", { class: "track" }, [fill]),
+          info.length ? h("div", { class: "info", text: info.join(" · ") }) : null
+        ]));
+      });
+      list.appendChild(h("div", { class: "card" }, kids));
+    });
   }
 
   // ---------- Inloggning ----------
@@ -326,7 +571,8 @@
   }
 
   function logout(msg) {
-    key = ""; data = null; ratings = null; clearTimeout(lockTimer);
+    key = ""; data = null; ratings = null; games = null; bx = null; clearTimeout(lockTimer);
+    $("bxCode").value = ""; $("bxMin").value = "";
     try { localStorage.removeItem(STORE); } catch (e) {}
     $("app").classList.add("hidden"); $("tabs").classList.add("hidden"); $("login").classList.remove("hidden");
     $("members").textContent = ""; $("flags").textContent = "";
@@ -341,14 +587,14 @@
 
   function enterApp() {
     $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("tabs").classList.remove("hidden");
-    renderAll(); loadRatings(); touch();
+    renderAll(); loadRatings(); loadGames(); loadBx(); loadTratt(); touch();
   }
 
   // ---------- Hämta och rendera ----------
   function load(silent) {
     return rpc("admin_oversikt", { p_secret: key }).then(function (d) {
       data = d; lastFetch = Date.now(); renderAll();
-      if (!silent) loadRatings();
+      if (!silent) { loadRatings(); loadGames(); loadBx(); loadTratt(); }
     }).catch(function (e) {
       if (isBadKey(e)) { logout("Nyckeln gäller inte längre. Logga in igen."); return; }
       if (!silent) toast(e.message, true);
@@ -498,7 +744,7 @@
 
   // ---------- Flikar och händelser ----------
   function showTab(name) {
-    ["overview", "flags", "members", "ratings"].forEach(function (t) { $("tab-" + t).classList.toggle("hidden", t !== name); });
+    ["overview", "flags", "members", "ratings", "games", "bx", "tratt"].forEach(function (t) { $("tab-" + t).classList.toggle("hidden", t !== name); });
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === name); });
     window.scrollTo(0, 0);
   }
@@ -508,6 +754,19 @@
   $("logoutBtn").addEventListener("click", function () { logout("Utloggad."); });
   $("refreshBtn").addEventListener("click", function () { load(false).then(function () { toast("Uppdaterat"); }); });
   $("search").addEventListener("input", renderMembers);
+  $("bxCodeBtn").addEventListener("click", function () {
+    var v = $("bxCode").value.trim();
+    bxCall("set_code", v).then(function () { $("bxCode").value = ""; toast("Ny förarkod sparad"); }).catch(function (e) { toast(e.message, true); });
+  });
+  $("bxMinBtn").addEventListener("click", function () {
+    bxCall("set_min_pool", $("bxMin").value.trim()).then(function () { toast("Sparat"); }).catch(function (e) { toast(e.message, true); });
+  });
+  $("bxPurgeBtn").addEventListener("click", function () {
+    confirmDialog("Radera alla profiler", "Alla sparade passagerarprofiler i Baksätes-Express tas bort direkt. Det går inte att ångra.", "Radera alla", true, "RADERA").then(function (ok) {
+      if (!ok) return;
+      bxCall("purge_all", "RADERA").then(function () { toast("Alla profiler raderade"); }).catch(function (e) { toast(e.message, true); });
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function (b) {
     b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); touch(); });
   });

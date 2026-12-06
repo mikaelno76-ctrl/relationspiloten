@@ -1481,7 +1481,8 @@ pre, #profile-text {
               • <strong>Rollspelsmotor (Flash 3.1 Lite):</strong> Snabb dialog och scenariodriv i realtid.<br>
               • <strong>Djupanalys &amp; Matchning (Argon 4.0):</strong> AI-genererad reflektion över hur du agerar i rollspelet (ingen psykologisk bedömning eller diagnos), valfri analys av röst/bild och matchning.<br>
               • <strong>Tredje part:</strong> Det du skriver (och röst/bilder om du själv väljer att ladda upp dem) skickas till Google Gemini för att AI-svaren ska kunna skapas. Lagring sker i Supabase.<br>
-              • <strong>Art. 17 (Rätten att bli glömd):</strong> Du raderar profil, matchningar, meddelanden och ditt konto med ett klick inne i hubben.
+              • <strong>Art. 17 (Rätten att bli glömd):</strong> Du raderar profil, matchningar, meddelanden och ditt konto med ett klick inne i hubben.<br>
+              • <strong>Anonym statistik:</strong> Appen räknar hur långt ett besök kommer (t.ex. vilken runda), med ett slumpat besöksnummer som bara finns i minnet tills sidan stängs. Inget namn, inget innehåll, inget klockslag, inga kakor. Raderas efter 90 dagar. Med Global Privacy Control eller Do Not Track påslaget skickas inget.
             </div>
           </details>
 
@@ -2923,6 +2924,8 @@ pre, #profile-text {
   <script src="js/standalone-labs.js?v=8.1"></script>
   <script src="js/argon-queue.js?v=8.1"></script>
   <script src="js/admin.js?v=8.1"></script>
+  <script src="js/tratt.js?v=8.1"></script>
+  <script>if (!/[?&]test=/.test(location.search)) { Tratt.start("relationspiloten"); Tratt.steg("oppnad"); }</script>
   <script src="js/main.js?v=8.1"></script>
 </body>
 </html>
