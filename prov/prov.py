@@ -41,7 +41,12 @@ def oppna():
     sh(f'am start -n {P}/.MainActivity')
     for v in range(10):
         time.sleep(5)
-        if 'webview_devtools_remote_' in sh('cat /proc/net/unix'): break
+        m=re.search(r'webview_devtools_remote_\d+',sh('cat /proc/net/unix'))
+        if m:
+            adb('forward','tcp:9222','localabstract:'+m.group(0))
+            try:
+                if json.load(urllib.request.urlopen('http://127.0.0.1:9222/json')): break
+            except Exception: pass
         sh('uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml'); sag('låsruta:',v,re.findall(r'text="([^"]+)"',x)[:8],framme())
         if 'EditText' in x or 'PIN' in x: sh('input text 1234'); time.sleep(1); sh('input keyevent 66')
         elif not framme() or P not in str(framme()): sh('input keyevent 82'); sh(f'am start -n {P}/.MainActivity')
@@ -64,7 +69,7 @@ try:
     s.js("document.querySelector('#avis .btn').click()"); time.sleep(3); bild('2-fraga-aviseringar'); sag('tryck 1:',tryck('Allow','Tillåt')); time.sleep(3); bild('3-fraga-batteri'); sag('framme före batterifrågan:',framme(),[x[-160:] for x in adb('logcat','-d','-b','crash').splitlines()][:12],[x[30:230] for x in adb('logcat','-d','-s','ActivityTaskManager').splitlines() if 'START' in x][-4:]); sag('tryck 2:',tryck('Allow','Tillåt')); time.sleep(3)
     sag('framme efter frågorna:',framme()); sag('kort:',s.js("document.getElementById('avis').innerText")); sag('status:',s.js('AdminApp.status()')); sag('anrop:',s.js('JSON.stringify(window.anrop)')); s.bild('4-pa')
     sag('batteriundantag:',P in sh('dumpsys deviceidle whitelist')); sag('notiser efter start (ska vara tomt):',notiser()); sag('server:',S['logg'])
-    sag('schema:',[x.strip() for x in sh(f'dumpsys jobscheduler').splitlines() if ('PERIODIC' in x or 'PERSISTED' in x) and True][:6])
+    d=sh('dumpsys jobscheduler '+P); sag('schema:',re.findall(r'PERIODIC: \S+ \S+|PERSISTED|Standby bucket: \S+|Network type: [^\n]{0,40}',d)[:6])
     s.js("Array.from(document.querySelectorAll('#avis .btn')).filter(b=>b.textContent=='Skicka ett prov')[0].click()"); time.sleep(2); sag('prov:',notiser())
     sh('input keyevent HOME'); time.sleep(2); sag('framme efter hem:',framme())
     S.update(medlemmar=1,profiler=1); S['spel']=[{'dag':'2027-01-01','spel':'ua','n':4,'vad':'spelat en hel resa i Språngskiktet'},{'dag':'2027-01-01','spel':'salt','n':2,'vad':'spelat Brickan på Grand till slutet'}]
