@@ -61,7 +61,7 @@ try:
     sag('android',sh('getprop ro.build.version.release').strip())
     s=oppna(); s.js('1'); sag('bro:',s.js('typeof AdminApp+" "+AdminApp.status()')); loggain(s); s.bild('1-avstangt'); sag('kort:',s.js("document.getElementById('avis').innerText"))
     S['spel']=[{'dag':'2027-01-01','spel':'ua','n':3,'vad':'spelat en hel resa i Språngskiktet'}]
-    s.js("document.querySelector('#avis .btn').click()"); time.sleep(3); bild('2-fraga-aviseringar'); sag('tryck 1:',tryck('Allow','Tillåt')); time.sleep(3); bild('3-fraga-batteri'); sag('tryck 2:',tryck('Allow','Tillåt')); time.sleep(3)
+    s.js("document.querySelector('#avis .btn').click()"); time.sleep(3); bild('2-fraga-aviseringar'); sag('tryck 1:',tryck('Allow','Tillåt')); time.sleep(3); bild('3-fraga-batteri'); sag('framme före batterifrågan:',framme(),[x[-160:] for x in adb('logcat','-d','-b','crash').splitlines()][:12],[x[30:230] for x in adb('logcat','-d','-s','ActivityTaskManager').splitlines() if 'START' in x][-4:]); sag('tryck 2:',tryck('Allow','Tillåt')); time.sleep(3)
     sag('framme efter frågorna:',framme()); sag('kort:',s.js("document.getElementById('avis').innerText")); sag('status:',s.js('AdminApp.status()')); sag('anrop:',s.js('JSON.stringify(window.anrop)')); s.bild('4-pa')
     sag('batteriundantag:',P in sh('dumpsys deviceidle whitelist')); sag('notiser efter start (ska vara tomt):',notiser()); sag('server:',S['logg'])
     sag('schema:',[x.strip() for x in sh(f'dumpsys jobscheduler').splitlines() if ('PERIODIC' in x or 'PERSISTED' in x) and True][:6])

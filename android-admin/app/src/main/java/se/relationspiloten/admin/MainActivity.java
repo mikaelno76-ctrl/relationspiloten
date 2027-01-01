@@ -61,16 +61,17 @@ public class MainActivity extends Activity {
  if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){fragar=true;requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);}
  else fragaOmBatteri();
  }
- @Override public void onRequestPermissionsResult(int kod,String[] namn,int[] svar){super.onRequestPermissionsResult(kod,namn,svar);if(kod==1)getWindow().getDecorView().post(this::fragaOmBatteri);}
+ @Override public void onRequestPermissionsResult(int kod,String[] namn,int[] svar){super.onRequestPermissionsResult(kod,namn,svar);if(kod==1){fragar=false;fragaOmBatteri();}}
+ @Override protected void onActivityResult(int kod,int svar,Intent i){super.onActivityResult(kod,svar,i);if(kod==2){fragar=false;ritaOm();}}
  /** Android söver appar som inte används. Utan det här undantaget tystnar aviseringarna just när man slutat titta. */
  private void fragaOmBatteri(){
  if(getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())){ritaOm();return;}
  fragar=true;
- try{startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,Uri.parse("package:"+getPackageName())));}
+ try{startActivityForResult(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,Uri.parse("package:"+getPackageName())),2);}
  catch(ActivityNotFoundException e){fragar=false;ritaOm();}
  }
  private void ritaOm(){if(web!=null)web.evaluateJavascript("window.renderAvis&&renderAvis()",null);}
- @Override protected void onResume(){super.onResume();fragar=false;ritaOm();}
+ @Override protected void onResume(){super.onResume();ritaOm();}
  @Override protected void onStop(){super.onStop();if(unlocked&&!fragar)finish();}
  @Override protected void onDestroy(){if(signal!=null)signal.cancel();if(web!=null){web.destroy();web=null;}super.onDestroy();}
 }
