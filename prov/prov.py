@@ -38,7 +38,14 @@ LATSAS='''window.fetch=function(u,o){var n=u.split('/').pop(),b=JSON.parse(o.bod
 var r={admin_oversikt:{members:[],matches:[],flagged_messages:[],total_messages_count:0},admin_registrerade:{ok:true,antal:9,utan_profil:[{alias:'provkonto',dag:'2027-01-01',pausad:false}]}}[n]||{ok:true};
 return Promise.resolve(new Response(JSON.stringify(r),{status:200}))};'''
 def oppna():
-    sh(f'am start -n {P}/.MainActivity'); time.sleep(5); sh('input text 1234'); sh('input keyevent 66'); time.sleep(5); sag('framme:',framme()); return Sida()
+    sh(f'am start -n {P}/.MainActivity')
+    for v in range(10):
+        time.sleep(5)
+        if 'webview_devtools_remote_' in sh('cat /proc/net/unix'): break
+        sh('uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml'); sag('låsruta:',v,re.findall(r'text="([^"]+)"',x)[:8],framme())
+        if 'EditText' in x or 'PIN' in x: sh('input text 1234'); time.sleep(1); sh('input keyevent 66')
+        elif not framme() or P not in str(framme()): sh('input keyevent 82'); sh(f'am start -n {P}/.MainActivity')
+    time.sleep(3); sag('framme:',framme()); return Sida()
 def loggain(s):
     s.js(LATSAS); s.js("document.getElementById('key').value='x';document.getElementById('loginBtn').click()"); time.sleep(1.5)
 def notiser():
@@ -50,7 +57,7 @@ def notiser():
     return ut
 def jobb(): sag('jobb:',sh(f'cmd jobscheduler run -f {P} 1').strip()); time.sleep(6)
 try:
-    server.start(); sag('install',adb('install','-r','app.apk').strip()); sh('locksettings set-pin 1234'); sh('settings put system screen_off_timeout 1800000')
+    server.start(); sag('install',adb('install','-r','app.apk').strip()); time.sleep(20); sag('pin',sh('locksettings set-pin 1234').strip()); sh('settings put system screen_off_timeout 1800000')
     sag('android',sh('getprop ro.build.version.release').strip())
     s=oppna(); s.js('1'); sag('bro:',s.js('typeof AdminApp+" "+AdminApp.status()')); loggain(s); s.bild('1-avstangt'); sag('kort:',s.js("document.getElementById('avis').innerText"))
     S['spel']=[{'dag':'2027-01-01','spel':'ua','n':3,'vad':'spelat en hel resa i Språngskiktet'}]
