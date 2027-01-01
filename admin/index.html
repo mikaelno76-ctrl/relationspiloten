@@ -118,12 +118,13 @@
     </div>
 
     <section id="tab-overview">
+      <div id="avis"></div>
       <div class="grid" id="stats"></div>
       <div class="card" style="margin-top:12px;">
         <h2>Medlemmar i siffror</h2>
         <div id="breakdown" class="muted"></div>
       </div>
-      <p class="muted">Räknar medlemmar som har skapat en profil. Konton som registrerats men aldrig kommit så långt syns inte här.</p>
+      <p class="muted">Medlemmar har spelat klart och sparat en profil. Registrerade är alla som har skapat ett konto.</p>
     </section>
 
     <section id="tab-flags" class="hidden">
@@ -186,6 +187,7 @@
       <h2>Medlemmar</h2>
       <input id="search" type="search" placeholder="Sök alias…" style="margin-bottom:12px;">
       <div id="members"></div>
+      <div id="registrerade"></div>
     </section>
   </main>
 </div>
@@ -517,6 +519,58 @@
     });
   }
 
+  // ---------- Registrerade konton utan profil ----------
+  var reg = null;
+  function loadReg() {
+    return adminRpc("admin_registrerade", { p_secret: key }).then(function (d) { reg = d; }).catch(function () { reg = null; })
+      .then(function () { if (data) renderAll(); });
+  }
+
+  function renderReg() {
+    var box = $("registrerade"), q = ($("search").value || "").trim().toLowerCase(); box.textContent = "";
+    var lista = ((reg && reg.utan_profil) || []).filter(function (r) { return !q || String(r.alias).toLowerCase().indexOf(q) >= 0; });
+    if (!lista.length) return;
+    box.appendChild(h("h2", { text: "Registrerade som inte har spelat klart", style: "margin-top:20px;" }));
+    box.appendChild(h("div", { class: "card" }, lista.map(function (r, i) {
+      return h("div", { class: "row spread", style: i ? "margin-top:12px;" : "" }, [
+        h("strong", { text: r.alias }),
+        h("span", { class: "muted", text: (r.pausad ? "Pausat äventyr · " : "") + r.dag })
+      ]);
+    })));
+  }
+
+  // ---------- Aviseringar. Finns bara i Android-appen, som lägger in window.AdminApp ----------
+  function renderAvis() {
+    var box = $("avis"), app = window.AdminApp, s = null; box.textContent = "";
+    if (!key) return;
+    if (!app) { box.appendChild(h("p", { class: "muted", style: "margin-bottom:12px;", text: "🔔 Aviseringar finns i Android-appen." })); return; }
+    try { s = JSON.parse(app.status()); } catch (e) { return; }
+    var kids = [];
+    function knapp(text, klass, fn) { return h("button", { class: "btn small" + klass, text: text, onclick: fn }); }
+    if (!s.pa) {
+      kids.push(h("h2", { text: "🔔 Aviseringar" }));
+      if (s.fel) kids.push(h("p", { class: "err", text: s.fel }));
+      kids.push(h("p", { text: "Få veta när någon registrerar sig i Relationspiloten, spelar klart äventyret eller spelar ett av spelen till slutet." }));
+      kids.push(h("button", { class: "btn primary", style: "width:100%; margin-top:10px;", text: "Slå på aviseringar", onclick: function (ev) {
+        var b = ev.target, token = app.nyToken(); b.disabled = true; b.textContent = "Slår på…";
+        adminRpc("admin_avisering_pa", { p_secret: key, p_token: token }).then(function () { app.pa(token); toast("Aviseringar är på"); })
+          .catch(function (e) { toast(e.message, true); }).then(renderAvis);
+      } }));
+    } else {
+      kids.push(h("h2", { text: "🔔 Aviseringar är på" }));
+      if (!s.tillatet) kids.push(h("div", { class: "tappbox" }, ["Telefonen blockerar appens aviseringar. ", h("div", { style: "margin-top:8px;" }, [knapp("Öppna inställningarna", " primary", function () { app.installningar(); })])]));
+      if (!s.batteri) kids.push(h("div", { class: "tappbox" }, ["Telefonen får söva appen för att spara batteri. Då kan aviseringarna komma sent eller utebli.", h("div", { style: "margin-top:8px;" }, [knapp("Låt appen vakna", " primary", function () { app.batteri(); })])]));
+      kids.push(h("p", { class: "muted", text: "Appen kollar ungefär var femtonde minut." + (s.senast ? " Senast " + fmtTime(s.senast) + "." : "") }));
+      kids.push(h("div", { class: "row", style: "margin-top:10px;" }, [
+        knapp("Skicka ett prov", "", function () { app.prov(); }),
+        knapp("Välj vilka", "", function () { app.installningar(); }),
+        knapp("Stäng av", "", function () { app.av(); toast("Aviseringar är av"); renderAvis(); })
+      ]));
+    }
+    box.appendChild(h("div", { class: "card" }, kids));
+  }
+  window.renderAvis = renderAvis;   // appen ropar hit när man kommer tillbaka från telefonens frågor
+
   // ---------- Inloggning ----------
   function showLoginErr(msg) { var p = $("loginErr"); p.textContent = msg; p.classList.toggle("hidden", !msg); }
 
@@ -543,11 +597,11 @@
   }
 
   function logout(msg) {
-    key = ""; data = null; ratings = null; games = null; bx = null; clearTimeout(lockTimer);
+    key = ""; data = null; ratings = null; games = null; bx = null; reg = null; clearTimeout(lockTimer);
     $("bxCode").value = ""; $("bxMin").value = "";
     try { localStorage.removeItem(STORE); } catch (e) {}
     $("app").classList.add("hidden"); $("tabs").classList.add("hidden"); $("login").classList.remove("hidden");
-    $("members").textContent = ""; $("flags").textContent = "";
+    $("members").textContent = ""; $("registrerade").textContent = ""; $("avis").textContent = ""; $("flags").textContent = "";
     showLoginErr(msg || "");
   }
 
@@ -559,13 +613,14 @@
 
   function enterApp() {
     $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("tabs").classList.remove("hidden");
-    renderAll(); loadRatings(); loadGames(); loadBx(); loadTratt(); touch();
+    renderAll(); renderAvis(); loadReg(); loadRatings(); loadGames(); loadBx(); loadTratt(); touch();
   }
 
   // ---------- Hämta och rendera ----------
   function load(silent) {
     return rpc("admin_oversikt", { p_secret: key }).then(function (d) {
       data = d; lastFetch = Date.now(); renderAll();
+      renderAvis(); loadReg();
       if (!silent) { loadRatings(); loadGames(); loadBx(); loadTratt(); }
     }).catch(function (e) {
       if (isBadKey(e)) { logout("Nyckeln gäller inte längre. Logga in igen."); return; }
@@ -593,6 +648,7 @@
 
     var approved = members.filter(function (m) { return m.godkand_for_matchning; }).length;
     var st = $("stats"); st.textContent = "";
+    if (reg) st.appendChild(stat(reg.antal, "Registrerade"));
     st.appendChild(stat(members.length, "Medlemmar"));
     st.appendChild(stat(approved, "Godkända för matchning"));
     st.appendChild(stat(matches.length, "Matchningar"));
@@ -605,7 +661,7 @@
     Object.keys(kon).sort().forEach(function (k) { bd.appendChild(h("span", { class: "pill", text: k + ": " + kon[k] })); });
 
     var badge = $("flagBadge"); badge.textContent = String(flagged.length); badge.classList.toggle("hidden", flagged.length === 0);
-    renderFlags(flagged); renderMembers();
+    renderFlags(flagged); renderMembers(); renderReg();
   }
 
   function renderFlags(flagged) {
@@ -725,7 +781,7 @@
   $("key").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
   $("logoutBtn").addEventListener("click", function () { logout("Utloggad."); });
   $("refreshBtn").addEventListener("click", function () { load(false).then(function () { toast("Uppdaterat"); }); });
-  $("search").addEventListener("input", renderMembers);
+  $("search").addEventListener("input", function () { renderMembers(); renderReg(); });
   $("bxCodeBtn").addEventListener("click", function () {
     var v = $("bxCode").value.trim();
     bxCall("set_code", v).then(function () { $("bxCode").value = ""; toast("Ny förarkod sparad"); }).catch(function (e) { toast(e.message, true); });
