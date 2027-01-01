@@ -477,7 +477,8 @@
     (tratt.spel || []).forEach(function (g) { perSpel[g.spel] = g; });
     TRATTSPEL.forEach(function (sp) {
       var g = perSpel[sp[0]]; if (!g) return;
-      var steg = g.steg || [];
+      // rp_-stegen hör till rutan om Relationspiloten på slutskärmen. De är ingen del av spelets väg och visas på en egen rad.
+      var rp = {}, steg = (g.steg || []).filter(function (x) { if (x.steg.indexOf("rp_") !== 0) return true; rp[x.steg] = x.nadde; return false; });
       var bas = steg.length ? Math.max.apply(null, steg.map(function (x) { return x.nadde; }).concat([0])) : 0;
       var head = h("div", { class: "row spread" }, [h("h2", { text: sp[1], style: "margin:0;" }), h("span", { class: "muted", text: g.besok + " besök" })]);
       var kids = [head];
@@ -511,6 +512,7 @@
           info.length ? h("div", { class: "info", text: info.join(" · ") }) : null
         ]));
       });
+      if (rp.rp_visad != null) kids.push(h("div", { class: "muted", style: "margin-top:12px;", text: "💞 Rutan om Relationspiloten: " + rp.rp_visad + " såg den, " + (rp.rp_oppnade || 0) + " öppnade sidan och " + (rp.rp_kopierade || 0) + " kopierade länken." }));
       list.appendChild(h("div", { class: "card" }, kids));
     });
   }
