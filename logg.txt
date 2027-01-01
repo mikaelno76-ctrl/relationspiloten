@@ -1,0 +1,62 @@
+install Performing Streamed Install
+Success
+pin Pin set to '1234'
+android 14
+låsruta: 0 ['Relationspiloten Admin'] ['se.relationspiloten.admin/.MainActivity']
+framme: ['se.relationspiloten.admin/.MainActivity']
+bro: object {"pa":false,"tillatet":false,"batteri":false,"senast":0,"fel":""}
+kort: 🔔 Aviseringar
+
+Få veta när någon registrerar sig i Relationspiloten, spelar klart äventyret eller spelar ett av spelen till slutet.
+
+Slå på aviseringar
+tryck 1: Allow
+framme före batterifrågan: ['com.android.settings/.fuelgauge.RequestIgnoreBatteryOptimizations'] [] [' I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with L', ' I ActivityTaskManager: START u0 {flg=0x10000000 cmp=se.relationspiloten.admin/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0', ' I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontro', ' I ActivityTaskManager: START u0 {act=android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS dat=package: cmp=com.android.settings/.fuelgauge.RequestIgnoreBatteryOptimizations} with LAUNCH_MULTIPLE fro']
+tryck 2: Allow
+framme efter frågorna: ['se.relationspiloten.admin/.MainActivity']
+kort: 🔔 Aviseringar är på
+
+Appen kollar ungefär var femtonde minut. Senast 2027-01-01 14:18.
+
+Skicka ett prov
+Välj vilka
+Stäng av
+status: {"pa":true,"tillatet":true,"batteri":true,"senast":1798813099162,"fel":""}
+anrop: [["admin_oversikt",0],["admin_registrerade",0],["admin_taxi_betyg",0],["admin_spel_oversikt",0],["admin_baksates",0],["admin_tratt",0],["admin_avisering_pa",64]]
+batteriundantag: True
+notiser efter start (ska vara tomt): []
+server: [('avisering_hamta', '28efd3', None, 'sb_publishable'), ('avisering_hamta', '28efd3', '2027-01-01T14:18:19.214410+00:00', 'sb_publishable')]
+schema: ['PERIODIC: interval=+15m0s0ms flex=+15m0s0ms', 'PERSISTED', 'Network type: NetworkRequest [ NONE id=0, [ Capabiliti', 'Standby bucket: EXEMPTED', 'PERIODIC: interval=+15m0s0ms flex=+15m0s0ms', 'PERSISTED']
+prov: [('medlem', '💞 Så här ser det ut', 'Det här är en provavisering. Ingen ny medlem den här gången.')]
+framme efter hem: ['com.google.android.apps.nexuslauncher/.NexusLauncherActivity']
+jobb: Running job [FORCED]
+efter händelser:
+   ('aventyr', '🧭 Spelat klart äventyret', 'Någon har spelat till slutet och sparat sin profil.')
+   ('medlem', '💞 Ny medlem i Relationspiloten', 'Någon har registrerat sig.')
+   ('medlem', '💞 Så här ser det ut', 'Det här är en provavisering. Ingen ny medlem den här gången.')
+   ('spel', '🎮 Spelat till slutet', '2 personer har spelat Brickan på Grand till slutet.')
+   ('spel', '🎮 Spelat till slutet', 'Någon har spelat en hel resa i Språngskiktet.')
+jobb: Running job [FORCED]
+inget nytt ger inget nytt: True
+jobb: Running job [FORCED]
+okänd token: [('medlem', 'Aviseringarna har stannat', 'Öppna appen och slå på dem igen.')]
+låsruta: 0 ['Relationspiloten Admin'] ['se.relationspiloten.admin/.MainActivity']
+framme: ['se.relationspiloten.admin/.MainActivity']
+kort efter stopp: 🔔 Aviseringar
+
+Aviseringarna hade slutat fungera. Slå på dem igen.
+
+Få veta när någon registrerar sig i Relationspiloten, spelar klart äventyret eller spelar ett av spelen till slutet.
+
+Slå på aviseringar
+på igen utan nya frågor: ['se.relationspiloten.admin/.MainActivity'] 🔔 Aviseringar är på
+
+Appen kollar ungefär var femtonde minut. Senast 2027-01-01 14:19.
+
+Skicka ett prov
+Välj vilka
+Stäng av
+av: {"pa":false,"tillatet":true,"batteri":true,"senast":0,"fel":""}
+server sist: ('avisering_av', 'bfca27', None, 'sb_publishable')
+jobb kvar: 
+krascher: []
