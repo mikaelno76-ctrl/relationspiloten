@@ -57,7 +57,7 @@ def notiser():
     return ut
 def jobb(): sag('jobb:',sh(f'cmd jobscheduler run -f {P} 1').strip()); time.sleep(6)
 try:
-    server.start(); sag('install',adb('install','-r','app.apk').strip()); time.sleep(20); sag('pin',sh('locksettings set-pin 1234').strip()); sh('settings put system screen_off_timeout 1800000')
+    server.start(); sag('install',adb('install','-r','app.apk').strip()); sh('settings put global hide_error_dialogs 1'); time.sleep(60); sag('pin',sh('locksettings set-pin 1234').strip()); sh('settings put system screen_off_timeout 1800000')
     sag('android',sh('getprop ro.build.version.release').strip())
     s=oppna(); s.js('1'); sag('bro:',s.js('typeof AdminApp+" "+AdminApp.status()')); loggain(s); s.bild('1-avstangt'); sag('kort:',s.js("document.getElementById('avis').innerText"))
     S['spel']=[{'dag':'2027-01-01','spel':'ua','n':3,'vad':'spelat en hel resa i Språngskiktet'}]
@@ -76,5 +76,5 @@ try:
     s.js("document.querySelector('#avis .btn').click()"); time.sleep(3); sag('på igen utan nya frågor:',framme(),s.js("document.getElementById('avis').innerText"))
     s.js("Array.from(document.querySelectorAll('#avis .btn')).filter(b=>b.textContent=='Stäng av')[0].click()"); time.sleep(3); sag('av:',s.js('AdminApp.status()')); sag('server sist:',S['logg'][-1]); sag('jobb kvar:',sh(f'cmd jobscheduler run -f {P} 1').strip())
     sag('krascher:',[x for x in adb('logcat','-d','-b','crash').splitlines() if 'relationspiloten' in x][:10])
-except Exception: sag(traceback.format_exc()); bild('fel'); sag(adb('logcat','-d','-t','200','*:E')[-3000:])
+except Exception: sag(traceback.format_exc()[-300:]); bild('fel'); [sag(x[19:260]) for x in adb('logcat','-d','-b','events').splitlines() if P in x and re.search('wm_|am_',x)][-40:]; sag(adb('logcat','-d','-t','200','*:E')[-3000:])
 logg.close()
